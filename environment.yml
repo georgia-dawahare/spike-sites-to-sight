@@ -1,0 +1,11 @@
+name: spike-sites-to-sight
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - allensdk==2.16.2
+      - hdmf<4  # newer hdmf can't read the Allen NWB files with the pynwb AllenSDK installs
+      - jupyterlab
+      - ipykernel
