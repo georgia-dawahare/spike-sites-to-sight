@@ -10,6 +10,12 @@ We ask how early after a natural image appears each part of the mouse visual sys
 - **F (predicted, nothing run yet):** information arrives first in LGN and V1 and later in higher areas, trailing each area's first spikes by some tens of milliseconds.
 - **I:** If confirmed, the timing of information, not just of spikes, follows the hierarchy. If higher areas turn out as fast as V1, that would fit the thalamus feeding several cortical areas in parallel rather than one chain.
 
+## Planned experiments
+
+1. **Decoding over time (core):** decoding accuracy against time after image onset, per area.
+2. **Latency and jitter:** when each area first fires after a flash, how much that varies, and how far image identity trails it.
+3. **Repeats (optional):** whether seeing an image a few presentations earlier changes response size and timing.
+
 ## Setup
 
 ```
@@ -18,7 +24,7 @@ conda activate spike-sites-to-sight
 jupyter lab
 ```
 
-Then open `notebooks/01_check_session.ipynb`. The first run downloads about 1.7 GB into `data/` (gitignored).
+Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 GB into `data/` (gitignored).
 
 ## Layout
 
