@@ -32,4 +32,5 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 - `notebooks/project.py`: settings the notebooks share (session, areas, cache location)
 - `notebooks/01_check_session.ipynb`: loads one session and checks the facts the plan depends on
 - `notebooks/02_spike_counts.ipynb`: counts spikes in 10 ms bins for every natural-image presentation and saves them to `data/derived/`
+- `notebooks/03_pilot_decoding.ipynb`: pilot of experiment 1, decoding the image from LGN and V1 over growing time windows
 - `data/`: Allen cache and derived arrays (not tracked by git)
