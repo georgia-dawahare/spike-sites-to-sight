@@ -29,5 +29,7 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 ## Layout
 
 - `environment.yml`: the conda environment
+- `notebooks/project.py`: settings the notebooks share (session, areas, cache location)
 - `notebooks/01_check_session.ipynb`: loads one session and checks the facts the plan depends on
-- `data/`: Allen cache (not tracked by git)
+- `notebooks/02_spike_counts.ipynb`: counts spikes in 10 ms bins for every natural-image presentation and saves them to `data/derived/`
+- `data/`: Allen cache and derived arrays (not tracked by git)
