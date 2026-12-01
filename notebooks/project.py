@@ -16,6 +16,8 @@ SESSION_IDS = [719161530, 750749662, 754312389, 755434585, 756029989, 791319847]
 
 # The eight areas in the plan, by Allen acronym. This order is a grouping, not hierarchy rank.
 AREAS = {"LGd": "LGN", "LP": "LP", "VISp": "V1", "VISl": "LM", "VISrl": "RL", "VISal": "AL", "VISpm": "PM", "VISam": "AM"}
+# One plot colour per area, in AREAS order, so an area looks the same in every figure.
+AREA_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 
 
 def open_cache():
