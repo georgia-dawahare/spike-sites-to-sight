@@ -30,7 +30,9 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 
 - `environment.yml`: the conda environment
 - `notebooks/project.py`: settings the notebooks share (session, areas, cache location)
+- `notebooks/decoding.py`: the nearest-centroid decoder and data loading the decoding notebooks share
 - `notebooks/01_check_session.ipynb`: loads one session and checks the facts the plan depends on
 - `notebooks/02_spike_counts.ipynb`: counts spikes in 10 ms bins for every natural-image presentation and saves them to `data/derived/`
 - `notebooks/03_pilot_decoding.ipynb`: pilot of experiment 1, decoding the image from LGN and V1 over growing time windows
+- `notebooks/04_decoding_all_areas.ipynb`: experiment 1, decoding over time in all eight areas (27 units each, 100 random picks); saves the accuracies to `data/derived/`
 - `data/`: Allen cache and derived arrays (not tracked by git)
