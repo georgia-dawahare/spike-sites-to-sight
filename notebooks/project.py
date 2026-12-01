@@ -11,6 +11,9 @@ DERIVED_DIR = DATA_DIR / "derived"
 # Records all eight areas, and is the smallest such file (2.2 GB). See notebook 01.
 SESSION_ID = 755434585
 
+# The six Brain Observatory 1.1 sessions that record all eight areas (notebook 01). Experiment 1 runs on all of them.
+SESSION_IDS = [719161530, 750749662, 754312389, 755434585, 756029989, 791319847]
+
 # The eight areas in the plan, by Allen acronym. This order is a grouping, not hierarchy rank.
 AREAS = {"LGd": "LGN", "LP": "LP", "VISp": "V1", "VISl": "LM", "VISrl": "RL", "VISal": "AL", "VISpm": "PM", "VISam": "AM"}
 
