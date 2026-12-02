@@ -25,22 +25,29 @@ def load_cumulative(session_id):
     return cumulative, window_ms, image, data["area"], fold
 
 
-def nearest_centroid_accuracy(X, y, fold):
+def nearest_centroid_accuracy(X, y, fold, picks=None):
     """Accuracy for each window: the fraction of showings whose closest centroid, built without them, is their own image.
 
-    X is showings x windows x units. Every window is decoded separately, all at once.
+    X is showings x windows x units. Every window is decoded separately, all at once. With picks (a list of
+    unit-index arrays), each pick is decoded on its own units and the result is picks x windows. Z-scores and
+    centroids are per unit, so they are computed once for all units and shared by the picks.
     """
-    correct = np.zeros(X.shape[1])
+    unit_sets = [np.arange(X.shape[2])] if picks is None else picks
+    correct = np.zeros((len(unit_sets), X.shape[1]))
     for f in np.unique(fold):
         train, test = fold != f, fold == f
         mean, sd = X[train].mean(axis=0), X[train].std(axis=0)
         sd[sd == 0] = 1  # a unit silent in every training showing carries no information
         Z = (X - mean) / sd
         centroids = np.stack([Z[train & (y == i)].mean(axis=0) for i in range(N_IMAGES)], axis=1)  # windows x images x units
-        # Squared distance = |z|^2 - 2 z.c + |c|^2. |z|^2 is the same for every centroid, so it can't change the closest one.
-        score = (centroids ** 2).sum(axis=2)[:, None, :] - 2 * Z[test].transpose(1, 0, 2) @ centroids.transpose(0, 2, 1)
-        correct += (score.argmin(axis=2) == y[test]).sum(axis=1)  # score is windows x test showings x images
-    return correct / len(y)
+        Z_test = np.ascontiguousarray(Z[test].transpose(1, 0, 2))  # windows x test showings x units; contiguous copies make the per-pick products ~2x faster
+        for p, units in enumerate(unit_sets):
+            c = centroids[:, :, units]
+            # Squared distance = |z|^2 - 2 z.c + |c|^2. |z|^2 is the same for every centroid, so it can't change the closest one.
+            score = (c ** 2).sum(axis=2)[:, None, :] - 2 * Z_test[:, :, units] @ np.ascontiguousarray(c.transpose(0, 2, 1))
+            correct[p] += (score.argmin(axis=2) == y[test]).sum(axis=1)  # score is windows x test showings x images
+    accuracy = correct / len(y)
+    return accuracy[0] if picks is None else accuracy
 
 
 def time_to_half(curve, window_ms):

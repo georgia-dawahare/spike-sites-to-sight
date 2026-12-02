@@ -24,16 +24,16 @@ conda activate spike-sites-to-sight
 jupyter lab
 ```
 
-Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 GB into `data/` (gitignored).
+Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 GB into `data/` (gitignored); notebook 02 downloads the other five sessions, about 13 GB in all.
 
 ## Layout
 
 - `environment.yml`: the conda environment
-- `notebooks/project.py`: settings the notebooks share (session, areas, cache location)
+- `notebooks/project.py`: settings the notebooks share (sessions, areas, cache location)
 - `notebooks/decoding.py`: the nearest-centroid decoder, data loading and timing measure the decoding notebooks share
 - `notebooks/01_check_session.ipynb`: loads one session and checks the facts the plan depends on
-- `notebooks/02_spike_counts.ipynb`: counts spikes in 10 ms bins for every natural-image presentation and saves them to `data/derived/`
+- `notebooks/02_spike_counts.ipynb`: counts spikes in 10 ms bins for every natural-image presentation in all six sessions and saves them to `data/derived/`
 - `notebooks/03_pilot_decoding.ipynb`: pilot of experiment 1, decoding the image from LGN and V1 over growing time windows
-- `notebooks/04_decoding_all_areas.ipynb`: experiment 1, decoding over time in all eight areas (27 units each, 100 random picks); saves the accuracies to `data/derived/`
-- `notebooks/05_information_onset.ipynb`: experiment 1, when each area first beats luck (shuffled-label threshold), with time to half; saves the onsets to `data/derived/`
+- `notebooks/04_decoding_all_areas.ipynb`: experiment 1, decoding over time in all eight areas of all six sessions (20 units each, 100 random picks); saves the accuracies to `data/derived/`
+- `notebooks/05_information_onset.ipynb`: experiment 1, when each area first beats luck (shuffled-label threshold), with time to half, within and across sessions; saves the onsets to `data/derived/`
 - `data/`: Allen cache and derived arrays (not tracked by git)
