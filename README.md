@@ -36,4 +36,5 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 - `notebooks/03_pilot_decoding.ipynb`: pilot of experiment 1, decoding the image from LGN and V1 over growing time windows
 - `notebooks/04_decoding_all_areas.ipynb`: experiment 1, decoding over time in all eight areas of all six sessions (20 units each, 100 random picks); saves the accuracies to `data/derived/`
 - `notebooks/05_information_onset.ipynb`: experiment 1, when each area first beats luck (shuffled-label threshold), with time to half, within and across sessions; saves the onsets to `data/derived/`
+- `notebooks/06_hierarchy.ipynb`: experiment 1, whether onset grows with each area's anatomical hierarchy score (Siegle et al. 2021), within each mouse, with firing rate as a control
 - `data/`: Allen cache and derived arrays (not tracked by git)
