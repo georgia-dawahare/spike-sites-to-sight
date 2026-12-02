@@ -5,6 +5,7 @@ import pandas as pd
 from project import DERIVED_DIR
 
 N_IMAGES = 118
+CHANCE = 1 / N_IMAGES
 N_FOLDS = 5
 
 
@@ -40,3 +41,12 @@ def nearest_centroid_accuracy(X, y, fold):
         score = (centroids ** 2).sum(axis=2)[:, None, :] - 2 * Z[test].transpose(1, 0, 2) @ centroids.transpose(0, 2, 1)
         correct += (score.argmin(axis=2) == y[test]).sum(axis=1)  # score is windows x test showings x images
     return correct / len(y)
+
+
+def time_to_half(curve, window_ms):
+    """First time an accuracy curve gets halfway from chance to its last value, interpolating linearly between windows."""
+    half = CHANCE + (curve[-1] - CHANCE) / 2
+    k = np.argmax(curve >= half)
+    if k == 0:
+        return float(window_ms[0])
+    return float(np.interp(half, curve[k - 1:k + 1], window_ms[k - 1:k + 1]))
