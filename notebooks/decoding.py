@@ -65,6 +65,19 @@ def sustained_onset(curve, threshold, window_ms):
     return float(window_ms[first_kept])
 
 
+def session_onsets(accuracy, threshold, window_ms):
+    """Each session's onset per area (sessions x areas) from accuracy curves (sessions x areas x picks x windows).
+
+    The onset of each pick is found with sustained_onset, then median_onset takes the median over picks. threshold is one
+    value, or one per session. NaN where the area was left out (NaN accuracy) or most picks never stay above luck.
+    """
+    threshold = np.broadcast_to(threshold, accuracy.shape[:1])
+    onset = np.full(accuracy.shape[:3], np.nan)
+    for s, a in zip(*np.nonzero(~np.isnan(accuracy[:, :, 0, 0]))):
+        onset[s, a] = [sustained_onset(curve, threshold[s], window_ms) for curve in accuracy[s, a]]
+    return median_onset(onset)
+
+
 def median_onset(onset):
     """Median over picks (last axis), counting a pick with no onset as later than every window; NaN when that is most of them."""
     m = np.median(np.nan_to_num(onset, nan=np.inf), axis=-1)
@@ -93,6 +106,7 @@ def within_mouse_slopes(y, predictors):
 
     Points where y or any predictor is NaN are left out. Returns one slope per predictor.
     """
+    assert y.ndim == 2  # sessions x areas: the row number is what tells the mice apart
     keep = ~np.isnan(y) & np.all([~np.isnan(x) for x in predictors], axis=0)
     mouse = np.nonzero(keep)[0]
     baselines = (mouse[:, None] == np.unique(mouse)).astype(float)  # one column per mouse: 1 for its points, 0 elsewhere
