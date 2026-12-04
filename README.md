@@ -24,6 +24,8 @@ conda activate spike-sites-to-sight
 jupyter lab
 ```
 
+If you made the environment before, run `conda env update -f environment.yml` after pulling, so it picks up new packages (scikit-learn, from notebook 10 on).
+
 Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 GB into `data/` (gitignored); notebook 02 downloads the other five sessions, about 13 GB in all.
 
 ## Layout
@@ -40,5 +42,5 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 - `notebooks/07_previous_image.ipynb`: experiment 1 control, how much each area still carries the previous image, and whether same-image repeats shift the onsets
 - `notebooks/08_unit_counts.ipynb`: experiment 1 control, onsets and the hierarchy trend with 10 and 40 units per area instead of 20
 - `notebooks/09_running.ipynb`: experiment 1 control, onsets and the hierarchy trend using only showings when the mouse was still, against a matched random set
-- `notebooks/10_logistic_regression.ipynb`: experiment 1 with logistic regression as the decoder (penalty chosen on the pilot session), compared with nearest-centroid on the same units; saves the results to `data/derived/` (about 35 minutes)
+- `notebooks/10_logistic_regression.ipynb`: experiment 1 with logistic regression as the decoder (penalty chosen on the pilot session), compared with nearest-centroid on the same units; saves the results to `data/derived/` (about 40 minutes)
 - `data/`: Allen cache and derived arrays (not tracked by git)

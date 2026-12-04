@@ -61,7 +61,7 @@ def logistic_accuracy(X, y, fold, C):
     """Accuracy for each window, like nearest_centroid_accuracy for one set of units, with logistic regression as the decoder.
 
     One multinomial logistic regression per fold and window, on unit counts z-scored with the training showings, with an L2
-    penalty on the weights of strength 1/C. Each window's fit starts from the previous window's weights, which only saves time.
+    penalty on the weights: half their sum of squares, divided by C, added to the total error over the training showings.
     """
     correct = np.zeros(X.shape[1])
     for f in np.unique(fold):
@@ -69,9 +69,8 @@ def logistic_accuracy(X, y, fold, C):
         mean, sd = X[train].mean(axis=0), X[train].std(axis=0)
         sd[sd == 0] = 1
         Z = (X - mean) / sd
-        model = LogisticRegression(C=C, max_iter=1000, warm_start=True)
         for k in range(X.shape[1]):
-            model.fit(Z[train, k], y[train])
+            model = LogisticRegression(C=C, max_iter=1000).fit(Z[train, k], y[train])
             correct[k] += (model.predict(Z[test, k]) == y[test]).sum()
     return correct / len(y)
 
