@@ -3,6 +3,7 @@ from itertools import permutations
 
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
 
 from project import DERIVED_DIR
 
@@ -54,6 +55,25 @@ def nearest_centroid_accuracy(X, y, fold, picks=None):
             correct[p] += (score.argmin(axis=2) == y[test]).sum(axis=1)  # score is windows x test showings x images
     accuracy = correct / len(y)
     return accuracy[0] if picks is None else accuracy
+
+
+def logistic_accuracy(X, y, fold, C):
+    """Accuracy for each window, like nearest_centroid_accuracy for one set of units, with logistic regression as the decoder.
+
+    One multinomial logistic regression per fold and window, on unit counts z-scored with the training showings, with an L2
+    penalty on the weights of strength 1/C. Each window's fit starts from the previous window's weights, which only saves time.
+    """
+    correct = np.zeros(X.shape[1])
+    for f in np.unique(fold):
+        train, test = fold != f, fold == f
+        mean, sd = X[train].mean(axis=0), X[train].std(axis=0)
+        sd[sd == 0] = 1
+        Z = (X - mean) / sd
+        model = LogisticRegression(C=C, max_iter=1000, warm_start=True)
+        for k in range(X.shape[1]):
+            model.fit(Z[train, k], y[train])
+            correct[k] += (model.predict(Z[test, k]) == y[test]).sum()
+    return correct / len(y)
 
 
 def sustained_onset(curve, threshold, window_ms):
