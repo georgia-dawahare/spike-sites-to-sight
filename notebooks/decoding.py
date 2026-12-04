@@ -1,4 +1,6 @@
-"""Loading and decoding code shared by the decoding notebooks. Notebook 03 explains each step."""
+"""Loading, decoding and testing code shared by the decoding notebooks. Notebooks 03, 05 and 06 explain each step."""
+from itertools import permutations
+
 import numpy as np
 import pandas as pd
 
@@ -76,3 +78,39 @@ def time_to_half(curve, window_ms):
     if k == 0:
         return float(window_ms[0])
     return float(np.interp(half, curve[k - 1:k + 1], window_ms[k - 1:k + 1]))
+
+
+def shuffle_within_blocks(labels, block, rng):
+    """The labels shuffled only among showings from the same recording block, so each block keeps its own mix of images."""
+    shuffled = labels.copy()
+    for b in np.unique(block):
+        shuffled[block == b] = rng.permutation(labels[block == b])
+    return shuffled
+
+
+def within_mouse_slopes(y, predictors):
+    """Least-squares slopes of y on the predictors (all sessions x areas), each mouse with its own baseline.
+
+    Points where y or any predictor is NaN are left out. Returns one slope per predictor.
+    """
+    keep = ~np.isnan(y) & np.all([~np.isnan(x) for x in predictors], axis=0)
+    mouse = np.nonzero(keep)[0]
+    baselines = (mouse[:, None] == np.unique(mouse)).astype(float)  # one column per mouse: 1 for its points, 0 elsewhere
+    design = np.column_stack([baselines] + [x[keep] for x in predictors])
+    coefficients = np.linalg.lstsq(design, y[keep], rcond=None)[0]
+    return coefficients[baselines.shape[1]:]
+
+
+def permutation_p(y, scores, statistic):
+    """Two-sided p-value of statistic(y, scores) over every way of reassigning the per-area scores to the areas in y.
+
+    y is sessions x areas; only areas with a value in some session take part. Each reassignment applies to every session.
+    """
+    areas = np.flatnonzero(~np.isnan(y).all(axis=0))
+    observed = statistic(y, scores)
+    shuffled = scores.copy()
+    null = []
+    for order in permutations(areas):
+        shuffled[areas] = scores[list(order)]
+        null.append(statistic(y, shuffled))
+    return np.mean(np.abs(null) >= abs(observed) - 1e-9)  # the tolerance keeps the real assignment from losing to rounding

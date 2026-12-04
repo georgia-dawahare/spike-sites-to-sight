@@ -18,6 +18,9 @@ SESSION_IDS = [719161530, 750749662, 754312389, 755434585, 756029989, 791319847]
 AREAS = {"LGd": "LGN", "LP": "LP", "VISp": "V1", "VISl": "LM", "VISrl": "RL", "VISal": "AL", "VISpm": "PM", "VISam": "AM"}
 # One plot colour per area, in AREAS order, so an area looks the same in every figure.
 AREA_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# Anatomical hierarchy score per area: Siegle et al. 2021, Fig. 2a, recomputed from Harris et al. 2019. Notebook 06 explains it.
+HIERARCHY = {"LGd": -0.515, "VISp": -0.357, "VISl": -0.093, "VISrl": -0.059, "LP": 0.105, "VISal": 0.152, "VISpm": 0.327, "VISam": 0.441}
+assert HIERARCHY.keys() == AREAS.keys()
 
 
 def open_cache():
