@@ -21,8 +21,12 @@ def load_cumulative(session_id):
     after_onset = data["bin_edges"][:-1] >= 0
     cumulative = data["counts"][:, after_onset, :].astype(float).cumsum(axis=1)
     window_ms = np.round(data["bin_edges"][1:][after_onset] * 1000).astype(int)
-    fold = pd.Series(image).groupby(image).cumcount().values % N_FOLDS  # nth showing of its image, dealt round-robin
-    return cumulative, window_ms, image, data["area"], fold
+    return cumulative, window_ms, image, data["area"], round_robin_folds(image)
+
+
+def round_robin_folds(labels):
+    """Fold (0..4) per showing: the nth showing of each label goes to fold n % 5, so every fold holds each label about equally often."""
+    return pd.Series(labels).groupby(labels).cumcount().values % N_FOLDS
 
 
 def nearest_centroid_accuracy(X, y, fold, picks=None):
@@ -48,6 +52,21 @@ def nearest_centroid_accuracy(X, y, fold, picks=None):
             correct[p] += (score.argmin(axis=2) == y[test]).sum(axis=1)  # score is windows x test showings x images
     accuracy = correct / len(y)
     return accuracy[0] if picks is None else accuracy
+
+
+def sustained_onset(curve, threshold, window_ms):
+    """Time of the first window from which the curve stays at or above the threshold to the end, or NaN if the last window is below."""
+    below = curve < threshold
+    if below[-1]:
+        return np.nan
+    first_kept = len(curve) - np.argmax(below[::-1]) if below.any() else 0  # the window after the last one below
+    return float(window_ms[first_kept])
+
+
+def median_onset(onset):
+    """Median over picks (last axis), counting a pick with no onset as later than every window; NaN when that is most of them."""
+    m = np.median(np.nan_to_num(onset, nan=np.inf), axis=-1)
+    return np.where(np.isfinite(m), m, np.nan)
 
 
 def time_to_half(curve, window_ms):
