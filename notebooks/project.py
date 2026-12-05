@@ -26,9 +26,10 @@ assert HIERARCHY.keys() == AREAS.keys()
 # The OpenBLAS inside numpy 1.23's wheels multiplies matrices wrongly on some newer Intel CPUs (AVX-512), which silently
 # ruins every decoding result. Check once, on a size that shows the bug, before anything is computed.
 _a = np.random.default_rng(0).normal(size=(200, 200))
-assert np.allclose(_a @ _a, np.einsum("ij,jk->ik", _a, _a)), (
-    "numpy's matrix multiply gives wrong answers on this CPU. Quit, then start Jupyter with OPENBLAS_CORETYPE=Haswell set, "
-    "e.g. `OPENBLAS_CORETYPE=Haswell jupyter lab`.")
+if not np.allclose(_a @ _a, np.einsum("ij,jk->ik", _a, _a)):  # einsum doesn't use the faulty library, so it is a fair reference
+    raise RuntimeError("numpy's matrix multiply gives wrong answers on this CPU. Quit, then start Jupyter with "
+                       "OPENBLAS_CORETYPE=Haswell set, e.g. `OPENBLAS_CORETYPE=Haswell jupyter lab`.")
+del _a
 
 
 def open_cache():
