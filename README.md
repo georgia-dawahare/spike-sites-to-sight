@@ -24,6 +24,8 @@ conda activate spike-sites-to-sight
 jupyter lab
 ```
 
+If a notebook stops with "numpy's matrix multiply gives wrong answers on this CPU", quit Jupyter and start it again with `OPENBLAS_CORETYPE=Haswell jupyter lab`. (numpy 1.23's built-in math library has a bug on some newer Intel processors that silently gives wrong results.)
+
 If you made the environment before, run `conda env update -f environment.yml` after pulling, so it picks up new packages (scikit-learn, from notebook 10 on).
 
 Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 GB into `data/` (gitignored); notebook 02 downloads the other five sessions, about 13 GB in all.
@@ -39,8 +41,10 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 - `notebooks/04_decoding_all_areas.ipynb`: experiment 1, decoding over time in all eight areas of all six sessions (20 units each, 100 random picks); saves the accuracies to `data/derived/`
 - `notebooks/05_information_onset.ipynb`: experiment 1, when each area first beats luck (shuffled-label threshold), with time to half, within and across sessions; saves the onsets to `data/derived/`
 - `notebooks/06_hierarchy.ipynb`: experiment 1, whether onset grows with each area's anatomical hierarchy score (Siegle et al. 2021), within each mouse, with firing rate as a control
-- `notebooks/07_previous_image.ipynb`: experiment 1 control, how much each area still carries the previous image, and whether same-image repeats shift the onsets
+- `notebooks/07_previous_image.ipynb`: experiment 1 control, how much each area still carries the previous image, and whether same-image repeats shift the onsets; saves the previous-image accuracy to `data/derived/`
 - `notebooks/08_unit_counts.ipynb`: experiment 1 control, onsets and the hierarchy trend with 10 and 40 units per area instead of 20
 - `notebooks/09_running.ipynb`: experiment 1 control, onsets and the hierarchy trend using only showings when the mouse was still, against a matched random set
 - `notebooks/10_logistic_regression.ipynb`: experiment 1 with logistic regression as the decoder (penalty chosen on the pilot session), compared with nearest-centroid on the same units; saves the results to `data/derived/` (about 40 minutes)
+- `notebooks/11_figure1.ipynb`: draws the paper's Figure 1 (accuracy over time, onset against hierarchy, previous vs current image) from saved results; writes `figures/fig1.pdf` and `figures/fig1.png`
+- `figures/`: figures for the paper and talk
 - `data/`: Allen cache and derived arrays (not tracked by git)
