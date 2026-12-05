@@ -1,6 +1,7 @@
 """Settings shared by the notebooks."""
 from pathlib import Path
 
+import numpy as np
 from allensdk.brain_observatory.ecephys.ecephys_project_cache import EcephysProjectCache
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -21,6 +22,13 @@ AREA_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
 # Anatomical hierarchy score per area: Siegle et al. 2021, Fig. 2a, recomputed from Harris et al. 2019. Notebook 06 explains it.
 HIERARCHY = {"LGd": -0.515, "VISp": -0.357, "VISl": -0.093, "VISrl": -0.059, "LP": 0.105, "VISal": 0.152, "VISpm": 0.327, "VISam": 0.441}
 assert HIERARCHY.keys() == AREAS.keys()
+
+# The OpenBLAS inside numpy 1.23's wheels multiplies matrices wrongly on some newer Intel CPUs (AVX-512), which silently
+# ruins every decoding result. Check once, on a size that shows the bug, before anything is computed.
+_a = np.random.default_rng(0).normal(size=(200, 200))
+assert np.allclose(_a @ _a, np.einsum("ij,jk->ik", _a, _a)), (
+    "numpy's matrix multiply gives wrong answers on this CPU. Quit, then start Jupyter with OPENBLAS_CORETYPE=Haswell set, "
+    "e.g. `OPENBLAS_CORETYPE=Haswell jupyter lab`.")
 
 
 def open_cache():
