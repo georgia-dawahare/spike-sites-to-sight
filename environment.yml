@@ -9,3 +9,4 @@ dependencies:
       - allensdk==2.16.2
       - hdmf<4  # newer hdmf can't read the Allen NWB files with the pynwb AllenSDK installs
       - jupyterlab
+      - scikit-learn==1.3.2  # logistic regression decoder; a version that runs with the numpy AllenSDK needs
