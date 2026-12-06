@@ -47,5 +47,6 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 - `notebooks/10_logistic_regression.ipynb`: experiment 1 with logistic regression as the decoder (penalty chosen on the pilot session), compared with nearest-centroid on the same units; saves the results to `data/derived/` (about 40 minutes)
 - `notebooks/11_figure1.ipynb`: draws the paper's Figure 1 (accuracy over time, onset against hierarchy, previous vs current image) from saved results; writes `figures/fig1.pdf` and `figures/fig1.png`
 - `notebooks/12_flash_latency.ipynb`: experiment 2, part 1: response latency and spike-timing jitter to full-field flashes, per area and per unit; checks against Siegle et al. (2021); writes `figures/fig2ab.pdf` and `.png`
+- `notebooks/13_response_gap.ipynb`: experiment 2, part 2: response onset to natural images per unit and area, the gap to experiment 1's information onset within each mouse, and Figure 2C (`figures/fig2c.pdf` and `.png`)
 - `figures/`: figures for the paper and talk
 - `data/`: Allen cache and derived arrays (not tracked by git)
