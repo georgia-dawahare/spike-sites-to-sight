@@ -34,7 +34,7 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 
 - `environment.yml`: the conda environment
 - `notebooks/project.py`: settings the notebooks share (sessions, areas, cache location)
-- `notebooks/decoding.py`: the nearest-centroid and logistic regression decoders, data loading, timing measures and the shuffle and hierarchy tests the decoding notebooks share
+- `notebooks/decoding.py`: the nearest-centroid and logistic regression decoders (and the right image's rank for every showing), data loading, timing measures and the shuffle and hierarchy tests the decoding notebooks share
 - `notebooks/01_check_session.ipynb`: loads one session and checks the facts the plan depends on
 - `notebooks/02_spike_counts.ipynb`: counts spikes in 10 ms bins for every natural-image presentation in all six sessions and saves them to `data/derived/`
 - `notebooks/03_pilot_decoding.ipynb`: pilot of experiment 1, decoding the image from LGN and V1 over growing time windows
@@ -49,5 +49,7 @@ Then open `notebooks/01_check_session.ipynb`. The first run downloads about 2.2 
 - `notebooks/12_flash_latency.ipynb`: experiment 2, part 1: response latency and spike-timing jitter to full-field flashes, per area and per unit; checks against Siegle et al. (2021); writes `figures/fig2ab.pdf` and `.png`
 - `notebooks/13_response_gap.ipynb`: experiment 2, part 2: response onset to natural images per unit and area, the gap to experiment 1's information onset within each mouse, and Figure 2C (`figures/fig2c.pdf` and `.png`)
 - `notebooks/14_repeat_size.ipynb`: experiment 3, part A: how much a recent repeat of the same image shrinks each area's early (30-80 ms) and late (80-250 ms) response, and how fast that fades with distance (τ); writes Figure 3A and 3B (`figures/fig3ab.pdf` and `.png`) (about 10 minutes)
+- `notebooks/image_features.py`: properties of the natural images (brightness, contrast, edges at pixel and mouse scale, dark share, orientation bias, distinctiveness, screen change between images), measured on the images as shown and blurred to mouse acuity
+- `notebooks/15_image_features.ipynb`: whether some images become readable sooner than others, and whether the image properties predict it, alone, at equal response strength and with the other properties held fixed; also whether a bigger screen change from the previous image speeds up a single showing. Uses notebook 04's units; saves per-image and per-showing rank scores to `data/derived/` (about 20 to 30 minutes)
 - `figures/`: figures for the paper and talk
 - `data/`: Allen cache and derived arrays (not tracked by git)
