@@ -1,6 +1,6 @@
 """Simple properties of the natural images, one number per image (or per pair of images). Notebook 15 explains each."""
 import numpy as np
-from scipy import ndimage
+from scipy import fft, ndimage
 
 # Each image pixel is one screen pixel, centred on the screen (AllenSDK stimulus_info). The screen is 1920 x 1200 pixels on a
 # 61.2 cm diagonal, 15 cm from the eye, so one pixel covers about 0.103 degrees of visual angle at the centre of the screen
@@ -105,6 +105,34 @@ def screen_change(views):
     squares = (flat ** 2).sum(axis=1)
     distance = squares[:, None] + squares[None, :] - 2 * flat @ flat.T
     return np.sqrt(np.maximum(distance, 0) / flat.shape[1])
+
+
+# Spatial-frequency bands for the coarse-to-fine test, in cycles per degree: two octaves each, up to the mouse's limit.
+# Detail at 0.04 cycles per degree repeats every 25 degrees (about the size of a mouse V1 receptive field), at 0.16 every
+# 6 degrees, at 0.5 every 2 degrees. Mouse V1 responds best around 0.04; LGN and areas AL and RL prefer lower, PM higher.
+BANDS_CPD = {"coarse": (0, 0.04), "medium": (0.04, 0.16), "fine": (0.16, MOUSE_CUTOFF_CPD)}
+
+
+def frequencies_cpd(shape):
+    """Spatial frequency in cycles per degree of each coefficient of a 2-D discrete cosine transform of an image this shape."""
+    rows, columns = shape
+    fy = np.arange(rows) / (2 * rows) / DEG_PER_PIXEL       # coefficient k of an n-point DCT is a cosine of k / 2n cycles per pixel
+    fx = np.arange(columns) / (2 * columns) / DEG_PER_PIXEL
+    return np.hypot(fy[:, None], fx[None, :])
+
+
+def band_contrasts(image, bands=BANDS_CPD):
+    """RMS contrast carried by each spatial-frequency band: the spread of the image's brightness made of detail in that band,
+    divided by the mean brightness. Squared, the bands add up: over bands covering every frequency, the squares sum to
+    rms_contrast squared.
+
+    Uses the discrete cosine transform, which treats the image as mirrored at its borders, so the jump in brightness
+    between opposite edges doesn't add spurious detail the way a Fourier transform's wrap-around would.
+    """
+    pixels = np.asarray(image, dtype=float)
+    power = fft.dctn(pixels - pixels.mean(), norm="ortho") ** 2 / pixels.size  # sums to the pixel variance (Parseval)
+    f = frequencies_cpd(pixels.shape)
+    return {name: float(np.sqrt(power[(f >= low) & (f < high)].sum()) / pixels.mean()) for name, (low, high) in bands.items()}
 
 
 FEATURES = {"mean luminance": mean_luminance, "RMS contrast": rms_contrast, "edge strength (pixel scale)": edge_strength,
