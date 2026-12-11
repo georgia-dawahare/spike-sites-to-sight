@@ -99,6 +99,29 @@ def logistic_accuracy(X, y, fold, C):
     return correct / len(y)
 
 
+def logistic_ranks(X, y, fold, C):
+    """Like logistic_accuracy, but for every showing: how many wrong images score higher than its own image.
+
+    The same models as logistic_accuracy; the score of an image is the model's decision value for it (the softmax of these
+    gives the probabilities, so the order is the same). 0 means the decoder's first choice was right. Ties count as half.
+    Returns windows x showings (float).
+    """
+    ranks = np.zeros((X.shape[1], len(y)))
+    for f in np.unique(fold):
+        train, test = fold != f, fold == f
+        mean, sd = X[train].mean(axis=0), X[train].std(axis=0)
+        sd[sd == 0] = 1
+        Z = (X - mean) / sd
+        rows = np.arange(test.sum())
+        for k in range(X.shape[1]):
+            model = LogisticRegression(C=C, max_iter=1000).fit(Z[train, k], y[train])
+            assert np.array_equal(model.classes_, np.arange(N_IMAGES))
+            score = model.decision_function(Z[test, k])  # test showings x images
+            own = score[rows, y[test]][:, None]
+            ranks[k, test] = (score > own).sum(axis=1) + ((score == own).sum(axis=1) - 1) / 2
+    return ranks
+
+
 def sustained_onset(curve, threshold, window_ms):
     """Time of the first window from which the curve stays at or above the threshold to the end, or NaN if the last window is below."""
     below = curve < threshold
