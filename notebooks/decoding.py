@@ -57,6 +57,30 @@ def nearest_centroid_accuracy(X, y, fold, picks=None):
     return accuracy[0] if picks is None else accuracy
 
 
+def nearest_centroid_ranks(X, y, fold, picks):
+    """Like nearest_centroid_accuracy, but for every showing: how many wrong images' centroids are closer than its own image's.
+
+    0 means the decoder's first choice was right; 117 means its own image came last. Ties count as half. Returns
+    picks x windows x showings (float, because of the halves).
+    """
+    ranks = np.zeros((len(picks), X.shape[1], len(y)))
+    for f in np.unique(fold):
+        train, test = fold != f, fold == f
+        mean, sd = X[train].mean(axis=0), X[train].std(axis=0)
+        sd[sd == 0] = 1
+        Z = (X - mean) / sd
+        centroids = np.stack([Z[train & (y == i)].mean(axis=0) for i in range(N_IMAGES)], axis=1)
+        Z_test = np.ascontiguousarray(Z[test].transpose(1, 0, 2))
+        rows = np.arange(test.sum())
+        for p, units in enumerate(picks):
+            c = centroids[:, :, units]
+            score = (c ** 2).sum(axis=2)[:, None, :] - 2 * Z_test[:, :, units] @ np.ascontiguousarray(c.transpose(0, 2, 1))
+            own = score[:, rows, y[test]][:, :, None]  # windows x test showings x 1: the distance score of each showing's own image
+            closer, tied = (score < own).sum(axis=2), (score == own).sum(axis=2) - 1  # the own image ties with itself
+            ranks[p][:, test] = closer + tied / 2
+    return ranks
+
+
 def logistic_accuracy(X, y, fold, C):
     """Accuracy for each window, like nearest_centroid_accuracy for one set of units, with logistic regression as the decoder.
 
@@ -73,6 +97,29 @@ def logistic_accuracy(X, y, fold, C):
             model = LogisticRegression(C=C, max_iter=1000).fit(Z[train, k], y[train])
             correct[k] += (model.predict(Z[test, k]) == y[test]).sum()
     return correct / len(y)
+
+
+def logistic_ranks(X, y, fold, C):
+    """Like logistic_accuracy, but for every showing: how many wrong images score higher than its own image.
+
+    The same models as logistic_accuracy; the score of an image is the model's decision value for it (the softmax of these
+    gives the probabilities, so the order is the same). 0 means the decoder's first choice was right. Ties count as half.
+    Returns windows x showings (float).
+    """
+    ranks = np.zeros((X.shape[1], len(y)))
+    for f in np.unique(fold):
+        train, test = fold != f, fold == f
+        mean, sd = X[train].mean(axis=0), X[train].std(axis=0)
+        sd[sd == 0] = 1
+        Z = (X - mean) / sd
+        rows = np.arange(test.sum())
+        for k in range(X.shape[1]):
+            model = LogisticRegression(C=C, max_iter=1000).fit(Z[train, k], y[train])
+            assert np.array_equal(model.classes_, np.arange(N_IMAGES))
+            score = model.decision_function(Z[test, k])  # test showings x images
+            own = score[rows, y[test]][:, None]
+            ranks[k, test] = (score > own).sum(axis=1) + ((score == own).sum(axis=1) - 1) / 2
+    return ranks
 
 
 def sustained_onset(curve, threshold, window_ms):
